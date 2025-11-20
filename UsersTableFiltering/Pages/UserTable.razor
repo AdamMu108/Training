@@ -1,0 +1,273 @@
+@page "/usertable"
+@using UsersTableFiltering.Models
+@using UsersTableFiltering.Services
+@inject UserService UserService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>Users Table</PageTitle>
+
+<div class="container-fluid">
+    <h3 class="mb-4">Users Table</h3>
+
+    <!-- Filters Section -->
+    <RadzenCard class="mb-4">
+        <h5 class="mb-3">Filters</h5>
+        <RadzenRow Gap="1rem">
+            <!-- UserId Filter -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenFormField Text="UserId" Variant="Variant.Outlined">
+                    <RadzenNumeric @bind-Value="@userIdFilter" Placeholder="Search by UserId..." Style="width: 100%;" ShowUpDown="false" TValue="int?" />
+                </RadzenFormField>
+            </RadzenColumn>
+
+            <!-- Name & User FullName Filter -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenFormField Text="Name & User FullName" Variant="Variant.Outlined">
+                    <RadzenTextBox @bind-Value="@nameFilter" Placeholder="Contains..." Style="width: 100%;" />
+                </RadzenFormField>
+            </RadzenColumn>
+
+            <!-- Reseller Filter -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenFormField Text="Reseller (Show users under selected reseller)" Variant="Variant.Outlined">
+                    <RadzenDropDown @bind-Value="@resellerFilter" 
+                                    Data="@resellers" 
+                                    TextProperty="UserFullName" 
+                                    ValueProperty="UserId"
+                                    AllowClear="true"
+                                    Placeholder="Select reseller to filter..."
+                                    Change="@(args => OnResellerChange())"
+                                    Style="width: 100%;" />
+                </RadzenFormField>
+            </RadzenColumn>
+
+            <!-- Balance Filters -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenFormField Text="Balance" Variant="Variant.Outlined">
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                        <RadzenNumeric @bind-Value="@balanceEqual" Placeholder="Equal" Style="width: 100%;" ShowUpDown="false" />
+                        <RadzenNumeric @bind-Value="@balanceLessThan" Placeholder="Less than" Style="width: 100%;" ShowUpDown="false" />
+                        <RadzenNumeric @bind-Value="@balanceGreaterThan" Placeholder="Greater than" Style="width: 100%;" ShowUpDown="false" />
+                    </RadzenStack>
+                </RadzenFormField>
+            </RadzenColumn>
+
+            <!-- Dept Filters -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenFormField Text="Dept" Variant="Variant.Outlined">
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                        <RadzenNumeric @bind-Value="@deptEqual" Placeholder="Equal" Style="width: 100%;" ShowUpDown="false" />
+                        <RadzenNumeric @bind-Value="@deptLessThan" Placeholder="Less than" Style="width: 100%;" ShowUpDown="false" />
+                        <RadzenNumeric @bind-Value="@deptGreaterThan" Placeholder="Greater than" Style="width: 100%;" ShowUpDown="false" />
+                    </RadzenStack>
+                </RadzenFormField>
+            </RadzenColumn>
+
+            <!-- Filter Buttons -->
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" Style="margin-top: 1.5rem;">
+                    <RadzenButton Text="Apply Filters" Click="@ApplyFilters" ButtonStyle="ButtonStyle.Primary" />
+                    <RadzenButton Text="Clear Filters" Click="@ClearFilters" ButtonStyle="ButtonStyle.Light" />
+                </RadzenStack>
+            </RadzenColumn>
+        </RadzenRow>
+    </RadzenCard>
+
+    <!-- Data Grid -->
+    <RadzenDataGrid @ref="grid" Data="@users" TItem="User" AllowPaging="true" PageSize="4" 
+                    AllowSorting="true" ColumnWidth="150px" class="custom-grid">
+        <Columns>
+            <RadzenDataGridColumn TItem="User" Property="UserId" Title="UserId" Width="100px">
+                <Template Context="user">
+                    <strong style="color: #0d6efd;">@user.UserId</strong>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="User" Property="UserName" Title="Name" Width="150px">
+                <Template Context="user">
+                    <span style="color: #0d6efd;">@user.UserName</span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="User" Property="UserFullName" Title="Full name" Width="150px" />
+
+            <RadzenDataGridColumn TItem="User" Property="Balance" Title="Balance" Width="120px">
+                <Template Context="user">
+                    @user.Balance.ToString("N1")
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="User" Property="RefillLimit" Title="Dept" Width="120px">
+                <Template Context="user">
+                    @user.RefillLimit.ToString("N0")
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="User" Title="Dept-Balance" Width="150px" Sortable="false">
+                <Template Context="user">
+                    @user.DeptBalance.ToString("N1")
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="User" Title="Action" Width="200px" Sortable="false" Filterable="false">
+                <Template Context="user">
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem">
+                        <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" 
+                                      Click="@(async () => await OpenEditDialog(user))" title="Edit" />
+                        <RadzenButton Icon="lock" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" 
+                                      Click="@(async () => await OpenChangePasswordDialog(user))" title="Change Password" />
+                        <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" 
+                                      Click="@(async () => await OpenDeleteDialog(user))" title="Delete" />
+                    </RadzenStack>
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+
+    <!-- Custom Pager -->
+    <RadzenRow class="mt-3" JustifyContent="JustifyContent.Center">
+        <RadzenColumn Size="12" class="text-center">
+            <div class="custom-pager">
+                <RadzenButton Text="First Page" Click="@(() => grid.FirstPage())" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" class="mx-1" />
+                @for (int i = 0; i < totalPages; i++)
+                {
+                    var pageIndex = i;
+                    <RadzenButton Text="@((i + 1).ToString())" 
+                                  Click="@(() => grid.GoToPage(pageIndex))" 
+                                  ButtonStyle="ButtonStyle.Success" 
+                                  Size="ButtonSize.Small" 
+                                  class="mx-1" />
+                }
+                <RadzenButton Text="Last Page" Click="@(() => grid.LastPage())" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" class="mx-1" />
+            </div>
+        </RadzenColumn>
+    </RadzenRow>
+</div>
+
+@code {
+    RadzenDataGrid<User> grid = null!;
+    IEnumerable<User> users = Enumerable.Empty<User>();
+    List<User> resellers = new();
+    int totalPages = 0;
+
+    // Filter variables
+    int? userIdFilter;
+    string? nameFilter;
+    int? resellerFilter;
+    decimal? balanceEqual;
+    decimal? balanceLessThan;
+    decimal? balanceGreaterThan;
+    decimal? deptEqual;
+    decimal? deptLessThan;
+    decimal? deptGreaterThan;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        resellers = await UserService.GetResellersAsync();
+    }
+
+    private async Task LoadData()
+    {
+        var allUsers = await UserService.GetFilteredUsersAsync(
+            userIdFilter,
+            nameFilter,
+            resellerFilter,
+            balanceEqual,
+            balanceLessThan,
+            balanceGreaterThan,
+            deptEqual,
+            deptLessThan,
+            deptGreaterThan
+        );
+        
+        users = allUsers;
+        totalPages = (int)Math.Ceiling(users.Count() / 4.0);
+    }
+
+    private async Task ApplyFilters()
+    {
+        await LoadData();
+        StateHasChanged();
+    }
+
+    private async Task ClearFilters()
+    {
+        userIdFilter = null;
+        nameFilter = null;
+        resellerFilter = null;
+        balanceEqual = null;
+        balanceLessThan = null;
+        balanceGreaterThan = null;
+        deptEqual = null;
+        deptLessThan = null;
+        deptGreaterThan = null;
+
+        await LoadData();
+        StateHasChanged();
+    }
+
+    private async Task OnResellerChange()
+    {
+        // Auto-apply filter when reseller is selected
+        await ApplyFilters();
+    }
+
+    private async Task OpenEditDialog(User user)
+    {
+        var result = await DialogService.OpenAsync<EditUserDialog>($"Edit User: {user.UserFullName}",
+            new Dictionary<string, object> { { "User", user } },
+            new DialogOptions { Width = "600px", Height = "500px", Resizable = true, Draggable = true });
+
+        if (result != null && (bool)result)
+        {
+            await LoadData();
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Success",
+                Detail = "User updated successfully!",
+                Duration = 3000
+            });
+        }
+    }
+
+    private async Task OpenChangePasswordDialog(User user)
+    {
+        var result = await DialogService.OpenAsync<ChangePasswordDialog>($"Change Password: {user.UserFullName}",
+            new Dictionary<string, object> { { "User", user } },
+            new DialogOptions { Width = "400px", Height = "300px", Resizable = true, Draggable = true });
+
+        if (result != null && (bool)result)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Success",
+                Detail = "Password changed successfully!",
+                Duration = 3000
+            });
+        }
+    }
+
+    private async Task OpenDeleteDialog(User user)
+    {
+        var confirm = await DialogService.Confirm(
+            $"Are you sure you want to delete user: {user.UserFullName}?",
+            "Delete User",
+            new ConfirmOptions { OkButtonText = "Yes, Delete", CancelButtonText = "Cancel" });
+
+        if (confirm == true)
+        {
+            // TODO: Implement delete logic
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "User Deleted",
+                Detail = $"User {user.UserFullName} has been deleted!",
+                Duration = 3000
+            });
+        }
+    }
+}

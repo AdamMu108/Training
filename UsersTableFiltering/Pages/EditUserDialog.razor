@@ -1,0 +1,75 @@
+@using UsersTableFiltering.Models
+@inject DialogService DialogService
+
+<RadzenStack Gap="1rem">
+    <RadzenRow>
+        <RadzenColumn Size="12">
+            <RadzenFormField Text="User ID" Variant="Variant.Outlined">
+                <RadzenNumeric @bind-Value="@User.UserId" Style="width: 100%;" ShowUpDown="false" TValue="int" Disabled="true" />
+            </RadzenFormField>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow>
+        <RadzenColumn Size="12">
+            <RadzenFormField Text="Name" Variant="Variant.Outlined">
+                <RadzenTextBox @bind-Value="@User.UserName" Style="width: 100%;" />
+            </RadzenFormField>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow>
+        <RadzenColumn Size="12">
+            <RadzenFormField Text="Full Name" Variant="Variant.Outlined">
+                <RadzenTextBox @bind-Value="@User.UserFullName" Style="width: 100%;" />
+            </RadzenFormField>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow>
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenFormField Text="Balance" Variant="Variant.Outlined">
+                <RadzenNumeric @bind-Value="@User.Balance" Style="width: 100%;" ShowUpDown="false" TValue="decimal" />
+            </RadzenFormField>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenFormField Text="Dept (Refill Limit)" Variant="Variant.Outlined">
+                <RadzenNumeric @bind-Value="@User.RefillLimit" Style="width: 100%;" ShowUpDown="false" TValue="decimal" />
+            </RadzenFormField>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow>
+        <RadzenColumn Size="12">
+            <RadzenFormField Text="Dept-Balance" Variant="Variant.Outlined">
+                <RadzenNumeric Value="@User.DeptBalance" Style="width: 100%;" ShowUpDown="false" TValue="decimal" Disabled="true" />
+            </RadzenFormField>
+            <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
+                Calculated field: Dept - Balance = @User.DeptBalance.ToString("N1")
+            </RadzenText>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow>
+        <RadzenColumn Size="12" class="text-end">
+            <RadzenButton Text="Cancel" Click="Cancel" ButtonStyle="ButtonStyle.Light" class="me-2" />
+            <RadzenButton Text="Save Changes" Click="Submit" ButtonStyle="ButtonStyle.Primary" />
+        </RadzenColumn>
+    </RadzenRow>
+</RadzenStack>
+
+@code {
+    [Parameter]
+    public User User { get; set; } = new();
+
+    void Submit()
+    {
+        // Save changes and close dialog
+        DialogService.Close(true);
+    }
+
+    void Cancel()
+    {
+        DialogService.Close(false);
+    }
+}
