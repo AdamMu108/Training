@@ -1,0 +1,179 @@
+.settings-container[b-epv4ehijaw] {
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px;
+    background: #2d2d2d;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.header[b-epv4ehijaw] {
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.header h2[b-epv4ehijaw] {
+    margin: 0 0 8px 0;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.subtitle[b-epv4ehijaw] {
+    margin: 0;
+    color: #b0b0b0;
+    font-size: 15px;
+}
+
+.settings-table[b-epv4ehijaw] {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #2d2d2d;
+    border: 2px solid #555;
+}
+
+.settings-table thead[b-epv4ehijaw] {
+    background-color: #3a3a3a;
+}
+
+.settings-table th[b-epv4ehijaw] {
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 15px;
+    border: 2px solid #555;
+    background-color: #3a3a3a;
+}
+
+.settings-table tbody tr[b-epv4ehijaw] {
+    background-color: #2d2d2d;
+}
+
+.settings-table tbody tr:hover:not(.editing)[b-epv4ehijaw] {
+    background-color: #383838;
+}
+
+.settings-table tbody tr.editing[b-epv4ehijaw] {
+    background-color: #404040;
+}
+
+.settings-table td[b-epv4ehijaw] {
+    padding: 16px 20px;
+    color: #e0e0e0;
+    font-size: 14px;
+    border: 2px solid #555;
+}
+
+.col-id[b-epv4ehijaw] {
+    width: 100px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.col-key[b-epv4ehijaw] {
+    width: 220px;
+    font-weight: 500;
+    color: #e0e0e0;
+}
+
+.col-value[b-epv4ehijaw] {
+    width: 320px;
+}
+
+.col-description[b-epv4ehijaw] {
+    width: auto;
+    color: #b0b0b0;
+}
+
+.col-action[b-epv4ehijaw] {
+    width: 200px;
+    text-align: center;
+}
+
+.value-display[b-epv4ehijaw] {
+    color: #e0e0e0;
+    font-size: 14px;
+}
+
+.value-input[b-epv4ehijaw] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid #555;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.value-input:focus[b-epv4ehijaw] {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+
+.btn[b-epv4ehijaw] {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+}
+
+.btn .icon[b-epv4ehijaw] {
+    font-size: 14px;
+}
+
+.btn-edit[b-epv4ehijaw] {
+    background: #6366f1;
+    color: white;
+}
+
+.btn-edit:hover[b-epv4ehijaw] {
+    background: #4f46e5;
+}
+
+.btn-save[b-epv4ehijaw] {
+    background: #10b981;
+    color: white;
+}
+
+.btn-save:hover[b-epv4ehijaw] {
+    background: #059669;
+}
+
+.btn-cancel[b-epv4ehijaw] {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-cancel:hover[b-epv4ehijaw] {
+    background: #dc2626;
+}
+
+.note[b-epv4ehijaw] {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: #3a3a3a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    color: #e0e0e0;
+    font-size: 14px;
+}
+
+.note .highlight[b-epv4ehijaw] {
+    background: #f59e0b;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+}

@@ -1,0 +1,122 @@
+@page "/settings"
+@page "/"
+@using Settings.Models
+@using Settings.Services
+@inject SettingsService SettingsService
+
+<RadzenCard class="rz-my-4 rz-mx-auto" Style="max-width: 1200px;">
+    <RadzenStack Gap="1rem">
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween">
+            <RadzenStack Gap="0">
+                <RadzenText TextStyle="TextStyle.H4" class="rz-mb-0">
+                    <RadzenIcon Icon="settings" class="rz-mr-2" />Application Settings
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">
+                    Manage your application configuration settings
+                </RadzenText>
+            </RadzenStack>
+        </RadzenStack>
+
+        <RadzenDataGrid Data="@settings" TItem="Setting" 
+                        AllowFiltering="false" 
+                        AllowSorting="true" 
+                        AllowPaging="true" 
+                        PageSize="10"
+                        PagerHorizontalAlign="HorizontalAlign.Center"
+                        ShowPagingSummary="true"
+                        GridLines="DataGridGridLines.Both"
+                        Style="width: 100%;">
+            <Columns>
+                <RadzenDataGridColumn TItem="Setting" Property="id" Title="ID" Width="80px" TextAlign="TextAlign.Center">
+                    <Template Context="setting">
+                        <RadzenBadge BadgeStyle="BadgeStyle.Info" Text="@setting.id.ToString()" />
+                    </Template>
+                </RadzenDataGridColumn>
+                
+                <RadzenDataGridColumn TItem="Setting" Property="SettingKey" Title="Key" Width="180px">
+                    <Template Context="setting">
+                        <RadzenText TextStyle="TextStyle.Body1" class="rz-color-primary" Style="font-weight: 600;">
+                            @setting.SettingKey
+                        </RadzenText>
+                    </Template>
+                </RadzenDataGridColumn>
+                
+                <RadzenDataGridColumn TItem="Setting" Property="SettingValue" Title="Value" Width="280px">
+                    <Template Context="setting">
+                        @if (editingId == setting.id)
+                        {
+                            <RadzenTextBox @bind-Value="@editValue" Style="width: 100%;" Placeholder="Enter value..." />
+                        }
+                        else
+                        {
+                            <RadzenText TextStyle="TextStyle.Body2">@setting.SettingValue</RadzenText>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+                
+                <RadzenDataGridColumn TItem="Setting" Property="Description" Title="Description">
+                    <Template Context="setting">
+                        <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">
+                            @(string.IsNullOrEmpty(setting.Description) ? "-" : setting.Description)
+                        </RadzenText>
+                    </Template>
+                </RadzenDataGridColumn>
+                
+                <RadzenDataGridColumn TItem="Setting" Title="Actions" Width="200px" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
+                    <Template Context="setting">
+                        @if (editingId == setting.id)
+                        {
+                            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Center">
+                                <RadzenButton Icon="save" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small" 
+                                              Click="@(() => SaveSetting(setting))" Text="Save" />
+                                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" 
+                                              Click="@CancelEdit" Text="Cancel" />
+                            </RadzenStack>
+                        }
+                        else
+                        {
+                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small" 
+                                          Click="@(() => StartEdit(setting))" Text="Edit" />
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+
+        <RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" Size="AlertSize.Small" AllowClose="false">
+            <RadzenIcon Icon="info" class="rz-mr-2" />
+            <strong>Note:</strong> Only the <strong>Value</strong> field is editable
+        </RadzenAlert>
+    </RadzenStack>
+</RadzenCard>
+
+@code {
+    private List<Setting> settings = new List<Setting>();
+    private int? editingId = null;
+    private string editValue = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        settings = SettingsService.GetSettings();
+    }
+
+    private void StartEdit(Setting setting)
+    {
+        editingId = setting.id;
+        editValue = setting.SettingValue;
+    }
+
+    private void SaveSetting(Setting setting)
+    {
+        setting.SettingValue = editValue;
+        SettingsService.UpdateSetting(setting);
+        editingId = null;
+        editValue = string.Empty;
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editValue = string.Empty;
+    }
+}
